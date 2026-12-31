@@ -953,6 +953,9 @@
     if (pointsTrackingCheckbox) pointsTrackingCheckbox.checked = localStorage.getItem(_S6) === 'true';
     updatePointsTrackingVisibility();
 
+    function escapeHtml(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    function safeId(value) { return encodeURIComponent(String(value ?? '')).replace(/'/g, '%27'); }
+
     // --- API & MODALS ---
     async function apiCall(action, payload = {}) {
         payload.action = action; payload.version = _V;
@@ -986,7 +989,7 @@
         } else {
             buttons.push({ text: 'OK', className: 'primary', action: closeModal });
         }
-        showConfirmationModal(title, `<p>${message}</p>`, buttons);
+        showConfirmationModal(title, `<p>${escapeHtml(message)}</p>`, buttons);
     }
     function showConfirmationModal(title, messageHtml, buttons) {
         showCustomModal(title, messageHtml, buttons);
@@ -1103,7 +1106,7 @@
             subHtml = `
                 <div style="background: #1A1A1A; padding: 12px; border-radius: 9px; border: 1px solid #222; margin-bottom: 10px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                        <span style="font-weight: bold; color: #E0E0E0; font-size: 15px;">${clubName}</span>
+                        <span style="font-weight: bold; color: #E0E0E0; font-size: 15px;">${escapeHtml(clubName)}</span>
                         <span style="background: #007bff; color: white; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: bold;">PENDING</span>
                     </div>
                     <span style="font-size: 12px; color: #B0B0B0; display: block; margin-bottom: 12px;">Waiting for club administrator approval.</span>
@@ -1112,7 +1115,7 @@
             `;
             setHtml = `
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                    <span style="font-weight: bold; color: #E0E0E0; font-size: 15px;">${clubName}</span>
+                    <span style="font-weight: bold; color: #E0E0E0; font-size: 15px;">${escapeHtml(clubName)}</span>
                     <span style="background: #007bff; color: white; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: bold;">PENDING</span>
                 </div>
                 <span style="font-size: 12px; color: #B0B0B0; display: block; margin-bottom: 12px;">Waiting for club administrator approval.</span>
@@ -1122,7 +1125,7 @@
             subHtml = `
                 <div style="background: #1A1A1A; padding: 12px; border-radius: 9px; border: 1px solid #222; margin-bottom: 10px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                        <span style="font-weight: bold; color: #E0E0E0; font-size: 15px;">${clubName}</span>
+                        <span style="font-weight: bold; color: #E0E0E0; font-size: 15px;">${escapeHtml(clubName)}</span>
                         <span style="background: #4CAF50; color: white; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: bold;">APPROVED</span>
                     </div>
                     <span style="font-size: 12px; color: #B0B0B0; display: block; margin-bottom: 12px;">Your account is linked to this club.</span>
@@ -1131,7 +1134,7 @@
             `;
             setHtml = `
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                    <span style="font-weight: bold; color: #E0E0E0; font-size: 15px;">${clubName}</span>
+                    <span style="font-weight: bold; color: #E0E0E0; font-size: 15px;">${escapeHtml(clubName)}</span>
                     <span style="background: #4CAF50; color: white; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: bold;">APPROVED</span>
                 </div>
                 <span style="font-size: 12px; color: #B0B0B0; display: block; margin-bottom: 12px;">Your account is linked to this club.</span>
@@ -1185,15 +1188,15 @@
             if (resultsContainer) {
                 resultsContainer.innerHTML = '';
                 if (!res.clubs || res.clubs.length === 0) {
-                    resultsContainer.innerHTML = `<div style="color:#B0B0B0; font-size:13px; text-align:center; padding:10px;">No clubs found matching "${query}"</div>`;
+                    resultsContainer.innerHTML = `<div style="color:#B0B0B0; font-size:13px; text-align:center; padding:10px;">No clubs found matching "${escapeHtml(query)}"</div>`;
                     return;
                 }
                 res.clubs.forEach(club => {
                     const div = document.createElement('div');
                     div.style.cssText = "display: flex; justify-content: space-between; align-items: center; background: #222; padding: 10px; border-radius: 9px; margin-bottom: 6px;";
                     div.innerHTML = `
-                        <span style="font-weight: 600; color: #E0E0E0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 10px;">${club.clubName}</span>
-                        <button class="timer-btn secondary" style="padding: 6px 12px; font-size: 12px; min-height: 0; background-color: #4CAF50; color: white; flex-shrink: 0;" onclick="window._reqJoin('${club.clubId}')">Request</button>
+                        <span style="font-weight: 600; color: #E0E0E0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 10px;">${escapeHtml(club.clubName)}</span>
+                        <button class="timer-btn secondary" style="padding: 6px 12px; font-size: 12px; min-height: 0; background-color: #4CAF50; color: white; flex-shrink: 0;" onclick="window._reqJoin(decodeURIComponent('${safeId(club.clubId)}'))">Request</button>
                     `;
                     resultsContainer.appendChild(div);
                 });
@@ -1770,7 +1773,7 @@
     function renderTeams() {
         const mt = document.getElementById('manage-team-select'); const st = document.getElementById('stats-team-select'); const finalSelects = [teamSelect, mt, st].filter(el => el !== null);
         finalSelects.forEach(s => s.innerHTML = '<option value="" disabled selected>Select a Team...</option>');
-        appData.teams.forEach(t => { const opt = `<option value="${t.teamId}">${t.teamName}</option>`; finalSelects.forEach(s => s.innerHTML += opt); });
+        appData.teams.forEach(t => { finalSelects.forEach(select => { const opt = document.createElement('option'); opt.value = t.teamId; opt.textContent = t.teamName; select.appendChild(opt); }); });
         const savedTeam = localStorage.getItem(_ST); let selectedId = null;
         if (savedTeam && appData.teams.some(t => t.teamId === savedTeam)) selectedId = savedTeam; else if (appData.teams.length > 0) selectedId = appData.teams[0].teamId;
         if (selectedId) { 
@@ -1787,7 +1790,7 @@
     }
     function renderManageTeams() {
         const list = document.getElementById('manage-team-list'); if(!list) return; list.innerHTML = '';
-        appData.teams.forEach(t => { list.innerHTML += `<div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #121212; margin-bottom: 5px; border-radius: 9px;"><div style="display: flex; flex-direction: column;"><span style="font-weight: 500; font-size: 15px; color: #E0E0E0;">${t.teamName}</span><span style="font-size: 11px; color: #B0B0B0; margin-top: 2px;">Sport: ${t.sport || 'N/A'}</span></div><button class="timer-btn secondary" style="padding: 5px 10px; font-size: 11px; min-height: 0; background-color: #D32F2F; color: white;" onclick="window._dt('${t.teamId}')">Delete</button></div>`; });
+        appData.teams.forEach(t => { list.innerHTML += `<div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #121212; margin-bottom: 5px; border-radius: 9px;"><div style="display: flex; flex-direction: column;"><span style="font-weight: 500; font-size: 15px; color: #E0E0E0;">${escapeHtml(t.teamName)}</span><span style="font-size: 11px; color: #B0B0B0; margin-top: 2px;">Sport: ${escapeHtml(t.sport || 'N/A')}</span></div><button class="timer-btn secondary" style="padding: 5px 10px; font-size: 11px; min-height: 0; background-color: #D32F2F; color: white;" onclick="window._dt(decodeURIComponent('${safeId(t.teamId)}'))">Delete</button></div>`; });
     }
     function renderManagePlayers() {
         const list = document.getElementById('manage-player-list'); const mt = document.getElementById('manage-team-select'); if(!list || !mt) return; list.innerHTML = '';
@@ -1799,7 +1802,7 @@
         teamPlayers.forEach(p => {
             const div = document.createElement('div'); div.style.cssText = "display: flex; justify-content: space-between; padding: 10px; background: #121212; margin-bottom: 5px; border-radius: 9px; align-items: center;";
             let details = `(Rating: ${p.rank || '-'})`; if(p.position) details += ` | ${p.position}`; if(p.skill) details += ` | ${p.skill}`; if(p.playerNotes) details += ` | Notes: ${p.playerNotes}`;
-            div.innerHTML = `<div style="display: flex; flex-direction: column;"><div style="display: flex; align-items: center; gap: 6px;"><span style="font-weight: 700; color: #64B5F6; font-size: 15px;">#${p.playerNumber || '-'}</span><span style="font-weight: 500; font-size: 15px; color: #E0E0E0;">${p.playerName}</span></div><span style="color: #B0B0B0; font-size: 11px; margin-top: 3px;">${details}</span></div><div style="display: flex; gap: 5px;"><button class="timer-btn secondary" style="padding: 5px 10px; font-size: 11px; min-height: 0;" onclick="window._ep('${p.playerId}')">Edit</button><button class="timer-btn secondary" style="padding: 5px 10px; font-size: 11px; min-height: 0; background-color: #D32F2F; color: white;" onclick="window._rp('${p.playerId}')">Remove</button></div>`;
+            div.innerHTML = `<div style="display: flex; flex-direction: column;"><div style="display: flex; align-items: center; gap: 6px;"><span style="font-weight: 700; color: #64B5F6; font-size: 15px;">#${escapeHtml(p.playerNumber || '-')}</span><span style="font-weight: 500; font-size: 15px; color: #E0E0E0;">${escapeHtml(p.playerName)}</span></div><span style="color: #B0B0B0; font-size: 11px; margin-top: 3px;">${escapeHtml(details)}</span></div><div style="display: flex; gap: 5px;"><button class="timer-btn secondary" style="padding: 5px 10px; font-size: 11px; min-height: 0;" onclick="window._ep(decodeURIComponent('${safeId(p.playerId)}'))">Edit</button><button class="timer-btn secondary" style="padding: 5px 10px; font-size: 11px; min-height: 0; background-color: #D32F2F; color: white;" onclick="window._rp(decodeURIComponent('${safeId(p.playerId)}'))">Remove</button></div>`;
             list.appendChild(div);
         });
     }
@@ -1973,7 +1976,7 @@
             const result = response.aiResponse; 
             
             stopSiriWave();
-            const formattedText = result.text.replace(/\*\*([\s\S]+?)\*\*/g, '<strong>$1</strong>');
+            const formattedText = escapeHtml(result.text).replace(/\*\*([\s\S]+?)\*\*/g, '<strong>$1</strong>');
             const resText = document.getElementById('ai-results-text'); resText.innerHTML = formattedText;
             const resTitle = document.getElementById('ai-results-title'); if (resTitle) resTitle.textContent = queryText;
             loadingStep.style.display = 'none'; resultsStep.style.display = 'block';
@@ -2414,10 +2417,10 @@
                     return; 
                 } 
                 res.stats.reverse().forEach(game => { 
-                    let startersDisplay = game.starters ? ` | Starters: <span style="color:white; font-weight: 500;">${game.starters}</span>` : "";
-                    let html = `<div style="background: #2D2D2D; padding: 12px; border-radius: 9px; margin-bottom: 10px;"><div style="font-weight: bold; margin-bottom: 5px; color: #64B5F6; font-size: 14px;">${game.date}</div><div style="font-size: 12px; color: #B0B0B0; margin-bottom: 8px;">Duration: <span style="color: #64B5F6; font-weight: bold;">${game.duration}</span> | Notes: <span style="color:white;">${game.notes}</span>${startersDisplay}</div><table style="width: 100%; font-size: 13px; border-collapse: collapse;"><tr style="border-bottom: 1px solid #444; color: #E0E0E0;"><th style="text-align: left; padding: 6px 4px;">Player</th><th style="text-align: center; padding: 6px 4px;">No.</th><th style="text-align: center; padding: 6px 4px;">Pts</th><th style="text-align: right; padding: 6px 4px;">Time</th></tr>`; 
+                    let startersDisplay = game.starters ? ` | Starters: <span style="color:white; font-weight: 500;">${escapeHtml(game.starters)}</span>` : "";
+                    let html = `<div style="background: #2D2D2D; padding: 12px; border-radius: 9px; margin-bottom: 10px;"><div style="font-weight: bold; margin-bottom: 5px; color: #64B5F6; font-size: 14px;">${escapeHtml(game.date)}</div><div style="font-size: 12px; color: #B0B0B0; margin-bottom: 8px;">Duration: <span style="color: #64B5F6; font-weight: bold;">${escapeHtml(game.duration)}</span> | Notes: <span style="color:white;">${escapeHtml(game.notes)}</span>${startersDisplay}</div><table style="width: 100%; font-size: 13px; border-collapse: collapse;"><tr style="border-bottom: 1px solid #444; color: #E0E0E0;"><th style="text-align: left; padding: 6px 4px;">Player</th><th style="text-align: center; padding: 6px 4px;">No.</th><th style="text-align: center; padding: 6px 4px;">Pts</th><th style="text-align: right; padding: 6px 4px;">Time</th></tr>`; 
                     game.players.forEach(p => { 
-                        html += `<tr style="border-bottom: 3px solid #333;"><td style="padding: 6px 4px;">${p.name}</td><td style="text-align: center; padding: 6px 4px;">${p.number}</td><td style="text-align: center; padding: 6px 4px; font-weight:bold; color: #FFFFFF;">${p.points || 0}</td><td style="text-align: right; padding: 6px 4px; color:#64B5F6; font-weight:bold;">${p.time}</td></tr>`; 
+                        html += `<tr style="border-bottom: 3px solid #333;"><td style="padding: 6px 4px;">${escapeHtml(p.name)}</td><td style="text-align: center; padding: 6px 4px;">${escapeHtml(p.number)}</td><td style="text-align: center; padding: 6px 4px; font-weight:bold; color: #FFFFFF;">${escapeHtml(p.points || 0)}</td><td style="text-align: right; padding: 6px 4px; color:#64B5F6; font-weight:bold;">${escapeHtml(p.time)}</td></tr>`; 
                     }); 
                     html += `</table></div>`; 
                     content.innerHTML += html; 
@@ -2452,7 +2455,7 @@
         }); 
     }
 
-    const sortDescBtn = document.getElementById('sort-desc-btn'); if(sortDescBtn) sortDescBtn.onclick = () => { sortRoster(); rosterSortByStatus = !rosterSortByStatus; sortDescBtn.title = rosterSortByStatus ? 'Next: sort by who is on' : 'Next: sort by playing time'; };
+    const sortDescBtn = document.getElementById('sort-desc-btn'); let lastSortTap = 0; if(sortDescBtn) sortDescBtn.onclick = () => { const now = Date.now(); rosterSortByStatus = lastSortTap > 0 && now - lastSortTap <= 1000; sortRoster(); lastSortTap = rosterSortByStatus ? 0 : now; };
     if(startPauseBtn) startPauseBtn.onclick = () => isRunning ? pauseTimer() : startTimer();
     if(resetBtn) resetBtn.onclick = () => showConfirmation('Confirm', 'Reset timer and all player times?', (c) => { if (c) resetTimer(); });
     const addMinBtn = document.getElementById('add-minute-btn'); if(addMinBtn) addMinBtn.onclick = () => adjustTime(20);
